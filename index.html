@@ -1,0 +1,1527 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DaltonMate – Dalton Fokus- & Aufgabenplaner</title>
+  
+  <!-- Favicon & PWA Manifest -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%236366f1'><circle cx='12' cy='12' r='10'/><path fill='%23fff' d='M10 8l6 4-6 4V8z'/></svg>" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="theme-color" content="#6366f1" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              200: '#c7d2fe',
+              300: '#a5b4fc',
+              400: '#818cf8',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              800: '#3730a3',
+              900: '#312e81',
+              950: '#1e1b4b',
+            },
+            darkBg: '#0b0f19',
+            cardBg: '#131b2e',
+            cardBorder: 'rgba(255, 255, 255, 0.08)'
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Canvas Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="bg-[#f7f4ee] text-stone-900 min-h-screen flex flex-col antialiased selection:bg-indigo-500 selection:text-white">
+
+  <!-- Background decorative light glow -->
+  <div class="bg-mesh-glow"></div>
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-40 w-full glass-panel border-b border-[#e5dfd3] px-4 lg:px-8 py-2.5 transition-all">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      
+      <!-- Logo & System Badge -->
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-600 via-indigo-500 to-violet-400 flex items-center justify-center shadow-lg shadow-indigo-500/30 ring-1 ring-white/20">
+          <i data-lucide="compass" class="w-5 h-5 text-white"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-base md:text-lg font-bold tracking-tight text-stone-900 font-bold">
+              DaltonMate
+            </span>
+            <span class="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 hidden sm:inline-block font-bold">
+              BBS Dalton System
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Center: Week Selector & Progress Badge -->
+      <div class="flex items-center gap-3 order-3 sm:order-2 w-full sm:w-auto justify-between sm:justify-start pt-2 sm:pt-0 border-t sm:border-0 border-slate-800/60">
+        
+        <!-- Week Selector Dropdown & Jump to Current Week -->
+        <div class="flex items-center gap-1.5">
+          <div class="relative">
+            <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-[#ded7ca] text-xs font-semibold text-stone-800 hover:border-indigo-500/50 shadow-2xs transition">
+              <i data-lucide="calendar" class="w-3.5 h-3.5 text-indigo-400"></i>
+              <select id="header-week-select" class="bg-transparent text-stone-800 font-medium focus:outline-none cursor-pointer pr-2">
+                <option value="Dalton-Woche 42" class="bg-white text-stone-800">Dalton-Woche 42 (Herbstferien)</option>
+                <option value="Dalton-Woche 43" class="bg-white text-stone-800">Dalton-Woche 43 (LW 09)</option>
+                <option value="Dalton-Woche 44" class="bg-white text-stone-800" selected>Dalton-Woche 44 (LW 10 - Heute)</option>
+                <option value="Dalton-Woche 45" class="bg-white text-stone-800">Dalton-Woche 45 (LW 11)</option>
+                <option value="Dalton-Woche 46" class="bg-white text-stone-800">Dalton-Woche 46 (LW 12)</option>
+                <option value="Dalton-Woche 47" class="bg-white text-stone-800">Dalton-Woche 47 (LW 13)</option>
+                <option value="Dalton-Woche 48" class="bg-white text-stone-800">Dalton-Woche 48 (LW 14)</option>
+                <option value="Dalton-Woche 49" class="bg-white text-stone-800">Dalton-Woche 49 (LW 15)</option>
+                <option value="Dalton-Woche 50" class="bg-white text-stone-800">Dalton-Woche 50 (LW 16)</option>
+                <option value="Dalton-Woche 51" class="bg-white text-stone-800">Dalton-Woche 51 (LW 17)</option>
+              </select>
+            </div>
+          </div>
+          <button 
+            type="button" 
+            onclick="jumpToCurrentWeek()" 
+            title="Direkt zur aktuellen Kalenderwoche springen" 
+            class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition flex items-center gap-1"
+          >
+            <i data-lucide="compass" class="w-3 h-3 text-indigo-400"></i>
+            <span>Heute</span>
+          </button>
+        </div>
+
+        <!-- Mini Progress Bar / Stats -->
+        <div class="flex items-center gap-2.5 px-3 py-1.5 rounded-xl bg-white border border-[#ded7ca] text-xs shadow-2xs">
+          <div class="w-20 md:w-28 h-2 rounded-full bg-[#e8e2d5] overflow-hidden relative">
+            <div id="header-progress-bar" class="h-full bg-gradient-to-r from-indigo-500 to-indigo-400 transition-all duration-500 rounded-full" style="width: 67%;"></div>
+          </div>
+          <span id="header-stats-text" class="text-stone-600 font-mono-numbers text-[11px] whitespace-nowrap">
+            <span class="text-white font-semibold">12/18</span> Aufgaben • <span class="text-indigo-400 font-semibold">67%</span>
+          </span>
+        </div>
+      </div>
+
+      <!-- Action Buttons & User Profile -->
+      <div class="flex items-center gap-2 order-2 sm:order-3">
+        
+        <!-- Live Auto-Sync / Refresh Button -->
+        <button 
+          type="button"
+          onclick="manualSyncTasks(true)"
+          id="header-sync-btn"
+          class="px-2.5 sm:px-3 py-1.5 rounded-xl text-xs md:text-sm font-medium bg-white hover:bg-stone-50 text-stone-700 border border-[#ded7ca] hover:border-emerald-500 shadow-2xs transition-all flex items-center gap-1.5 shadow-sm"
+          title="Aufgaben mit TaskCards abgleichen & auf neuesten Stand bringen"
+        >
+          <i data-lucide="refresh-cw" id="header-sync-icon" class="w-3.5 h-3.5 text-emerald-400"></i>
+          <span class="hidden xl:inline text-xs">Aktualisieren</span>
+        </button>
+
+        <!-- TaskCards Import Button -->
+        <button 
+          onclick="openTaskCardsModal()"
+          class="px-3 md:px-3.5 py-1.5 rounded-xl text-xs md:text-sm font-medium bg-white hover:bg-stone-50 text-stone-700 border border-[#ded7ca] hover:border-indigo-400 shadow-2xs transition-all flex items-center gap-1.5 shadow-sm"
+          title="Aufgaben aus TaskCards einfügen"
+        >
+          <i data-lucide="download-cloud" class="w-3.5 h-3.5 text-indigo-400"></i>
+          <span class="hidden md:inline">TaskCards</span> Importieren
+        </button>
+
+        <!-- New Task Button -->
+        <button 
+          onclick="openNewTaskModal()"
+          class="px-3 md:px-3.5 py-1.5 rounded-xl text-xs md:text-sm font-semibold bg-indigo-600 hover:bg-indigo-500 text-white transition-all flex items-center gap-1.5 shadow-md shadow-indigo-600/30 hover:shadow-indigo-600/50"
+        >
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          <span>Neue Aufgabe</span>
+        </button>
+
+        <!-- User Profile & Cookie Settings Button -->
+        <button 
+          type="button" 
+          onclick="openUserProfileModal()" 
+          id="header-profile-btn"
+          class="px-2 sm:px-3 py-1.5 rounded-xl text-xs md:text-sm font-medium bg-white hover:bg-stone-50 text-stone-800 border border-[#ded7ca] hover:border-indigo-400 transition-all flex items-center gap-2 shadow-2xs group"
+          title="Schülerprofil & Cookie-Verwaltung öffnen"
+        >
+          <div id="header-avatar-circle" class="w-6 h-6 rounded-lg bg-gradient-to-tr from-indigo-600 to-violet-500 text-white font-bold text-[11px] flex items-center justify-center shadow-xs">
+            DS
+          </div>
+          <div class="hidden sm:flex flex-col text-left leading-none">
+            <span id="header-user-name" class="text-xs font-semibold text-stone-800 group-hover:text-indigo-600 transition truncate max-w-[90px]">Schüler/in</span>
+            <span id="header-user-class" class="text-[9px] text-stone-500 truncate max-w-[90px]">BF2TEWV26</span>
+          </div>
+          <i data-lucide="cookie" class="w-3.5 h-3.5 text-amber-400 group-hover:scale-110 transition"></i>
+        </button>
+
+      </div>
+
+    </div>
+  </header>
+
+  <!-- Hero Header Section -->
+  <section class="max-w-7xl mx-auto w-full px-4 lg:px-8 pt-5 pb-3">
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-[#e5dfd3] pb-4">
+      <div>
+        <div class="flex flex-wrap items-center gap-2 mb-1.5">
+          <div id="hero-date-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-[#ded7ca] text-stone-700 text-xs font-semibold shadow-2xs">
+            <i data-lucide="calendar-days" class="w-3.5 h-3.5 text-indigo-600"></i>
+            <span>26.10. – 30.10.2026 • Dalton-Woche 44 (LW 10)</span>
+            <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 text-[10px] font-bold tracking-wide">🟢 Aktuelle Woche</span>
+          </div>
+
+          <!-- Auto-Sync Live Status Pill -->
+          <button 
+            id="hero-sync-pill" 
+            onclick="manualSyncTasks(true)" 
+            class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white hover:bg-stone-50 border border-[#ded7ca] text-emerald-700 text-xs font-semibold transition cursor-pointer shadow-2xs"
+            title="Klicken, um Aufgaben jetzt sofort auf den neuesten Stand zu aktualisieren"
+          >
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span id="hero-sync-text">Live-Sync aktiv</span>
+            <i data-lucide="refresh-cw" id="hero-sync-icon" class="w-3 h-3 text-emerald-600"></i>
+          </button>
+        </div>
+
+        <h1 class="text-xl md:text-2xl font-extrabold tracking-tight text-stone-900 flex items-center gap-2 flex-wrap">
+          <span>👋 Hallo <span id="hero-greeting-name" class="text-indigo-600">Schüler/in</span>!</span>
+          <span class="text-stone-500 font-normal text-sm md:text-base hidden sm:inline">• Dalton Fokus-Planer</span>
+        </h1>
+      </div>
+
+      <!-- Quick Search Bar & Status Filter (Less text, more icons) -->
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Search Input -->
+        <div class="relative w-full sm:w-60">
+          <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <input 
+            type="text" 
+            id="task-search-input" 
+            placeholder="Aufgaben oder Räume suchen..." 
+            class="w-full pl-9 pr-3 py-1.5 rounded-xl bg-white border border-[#ded7ca] text-xs text-stone-800 placeholder-stone-400 focus:outline-none focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600/30 transition shadow-2xs"
+          />
+        </div>
+
+        <!-- Status Filter Tabs (Icon-first) -->
+        <div class="flex items-center p-0.5 rounded-xl bg-[#ede7dc] border border-[#ded7ca] text-xs font-medium">
+          <button onclick="setStatusFilter('Alle')" id="status-tab-Alle" class="px-2.5 py-1 rounded-lg text-stone-700 hover:text-stone-900 transition flex items-center gap-1" title="Alle Aufgaben">
+            <span>📋</span> <span class="hidden sm:inline">Alle</span>
+          </button>
+          <button onclick="setStatusFilter('today')" id="status-tab-today" class="px-2.5 py-1 rounded-lg text-amber-800 hover:text-amber-950 transition flex items-center gap-1 font-semibold" title="Nur für heute geplante Aufgaben">
+            <span>⭐</span> <span>Heute</span> (<span id="today-count-badge">0</span>)
+          </button>
+          <button onclick="setStatusFilter('open')" id="status-tab-open" class="px-2.5 py-1 rounded-lg text-stone-700 hover:text-stone-900 transition flex items-center gap-1" title="Offene Aufgaben">
+            <span>⭕</span> <span class="hidden sm:inline">Offen</span>
+          </button>
+          <button onclick="setStatusFilter('completed')" id="status-tab-completed" class="px-2.5 py-1 rounded-lg text-stone-700 hover:text-stone-900 transition flex items-center gap-1" title="Erledigte Aufgaben">
+            <span>✅</span> <span class="hidden sm:inline">Erledigt</span>
+          </button>
+          <button onclick="setStatusFilter('teacher_notice')" id="status-tab-teacher_notice" class="px-2.5 py-1 rounded-lg text-amber-800 hover:text-amber-950 transition flex items-center gap-1" title="Lehrer benachrichtigen">
+            <span>⚠️</span> <span class="hidden sm:inline">Lehrer</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Dalton Feature Tools Bar (Icon Pills) -->
+    <div class="flex flex-wrap items-center justify-between gap-2 pt-2.5 mt-1 border-t border-[#e5dfd3]/70 text-xs">
+      <div class="flex flex-wrap items-center gap-2">
+        <button 
+          type="button" 
+          onclick="openDaltonPassModal()" 
+          class="px-3 py-1.5 rounded-xl bg-white hover:bg-stone-50 border border-[#ded7ca] text-stone-800 font-semibold transition flex items-center gap-1.5 shadow-2xs hover:border-amber-400"
+          title="Digitalen Dalton-Wochenpass & Stempelkarte öffnen"
+        >
+          <span>🏆</span>
+          <span>Dalton-Pass</span>
+          <span id="header-pass-badge" class="px-1.5 py-0.2 rounded-md bg-amber-100 text-amber-800 border border-amber-200 text-[10px] font-bold">0/4</span>
+        </button>
+
+        <button 
+          type="button" 
+          onclick="openRoomFinderModal()" 
+          class="px-3 py-1.5 rounded-xl bg-white hover:bg-stone-50 border border-[#ded7ca] text-stone-800 font-medium transition flex items-center gap-1.5 shadow-2xs hover:border-emerald-400"
+          title="BBS Andernach Dalton-Räume und Lehrkräfte durchsuchen"
+        >
+          <span>🗺️</span>
+          <span>Raumfinder</span>
+        </button>
+
+        <button 
+          type="button" 
+          onclick="openAnalyticsModal()" 
+          class="px-3 py-1.5 rounded-xl bg-white hover:bg-stone-50 border border-[#ded7ca] text-stone-800 font-medium transition flex items-center gap-1.5 shadow-2xs hover:border-indigo-400"
+          title="Lernzeit-Statistiken, Fächer-Diagramm & Abzeichen anzeigen"
+        >
+          <span>📊</span>
+          <span>Statistiken</span>
+        </button>
+
+        <button 
+          type="button" 
+          onclick="openShareModal()" 
+          class="px-3 py-1.5 rounded-xl bg-white hover:bg-stone-50 border border-[#ded7ca] text-stone-800 font-medium transition flex items-center gap-1.5 shadow-2xs hover:border-cyan-400"
+          title="Wochenaufgaben per QR-Code oder Link mit Mitschülern teilen"
+        >
+          <span>🔗</span>
+          <span>Teilen &amp; QR</span>
+        </button>
+      </div>
+
+      <!-- Live Streak & XP Counters -->
+      <div class="flex items-center gap-2">
+        <div class="px-2.5 py-1 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 font-semibold flex items-center gap-1 text-[11px]" title="Tägliche Dalton-Fokus-Streak">
+          <span>🔥</span>
+          <span id="streak-counter-badge">1 Tag Streak</span>
+        </div>
+        <div class="px-2.5 py-1 rounded-xl bg-violet-50 border border-violet-200 text-violet-800 font-semibold flex items-center gap-1 text-[11px]" title="Gesammelte Dalton-Erfahrungspunkte (XP)">
+          <span>⚡</span>
+          <span id="xp-counter-badge">100 XP</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Dashboard Grid (2-Columns Desktop & Responsive Stacked Mobile) -->
+  <main class="max-w-7xl mx-auto w-full px-4 lg:px-8 py-4 flex-1">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      
+      <!-- ================= LEFT COLUMN: Task List (7 Cols) ================= -->
+      <section class="lg:col-span-7 space-y-4">
+        
+        <!-- Header & Subject Filter Tabs -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-2">
+            <h2 class="text-base font-bold text-stone-900 flex items-center gap-2">
+              <i data-lucide="check-square" class="w-4 h-4 text-indigo-400"></i>
+              Meine Aufgaben
+            </h2>
+            <span class="text-xs text-stone-500 font-medium font-mono-numbers" id="task-list-count"></span>
+          </div>
+
+          <div class="text-xs text-stone-500 flex items-center gap-2">
+            <span>Filter nach Fach:</span>
+          </div>
+        </div>
+
+        <!-- Subject Filter Pills -->
+        <div id="subject-filters" class="flex flex-wrap items-center gap-1.5 pb-1">
+          <!-- Dynamically populated by app.js: Alle, Mathe, Deutsch, Englisch, BWL, Informatik -->
+        </div>
+
+        <!-- Task List Container -->
+        <div id="task-list" class="space-y-2.5 min-h-[380px]">
+          <!-- Task cards injected by app.js -->
+        </div>
+
+      </section>
+
+      <!-- ================= RIGHT COLUMN: Dalton Fokus-Timer (5 Cols) ================= -->
+      <aside class="lg:col-span-5 lg:sticky lg:top-20 space-y-4">
+        
+        <!-- Main Focus Timer Card -->
+        <div id="timer-card" class="glass-card rounded-2xl p-6 border border-[#e5dfd3] shadow-lg shadow-stone-900/5 relative overflow-hidden bg-white/95">
+          
+          <!-- Card Header -->
+          <div class="flex items-center justify-between border-b border-stone-200 pb-3 mb-4">
+            <div class="flex items-center gap-2">
+              <div class="w-2.5 h-2.5 rounded-full bg-indigo-500 animate-pulse"></div>
+              <h3 class="text-sm font-bold text-stone-900">Deine Fokuszeit</h3>
+            </div>
+            <div class="flex items-center gap-2">
+              <!-- Demo Quick Test 5s button -->
+              <button 
+                onclick="triggerTestTimerExpired()" 
+                title="Schnelltest: Simuliert 00:00 Dalton-Ablauf"
+                class="px-2 py-0.5 rounded text-[10px] font-semibold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition flex items-center gap-1"
+              >
+                <i data-lucide="zap" class="w-2.5 h-2.5"></i>
+                Test (00:00)
+              </button>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-stone-100 text-stone-700 border border-stone-200">
+                Dalton
+              </span>
+            </div>
+          </div>
+
+          <!-- Active Task Banner inside Timer Card -->
+          <div id="timer-active-task-box" class="mb-4 p-2.5 rounded-xl bg-[#faf8f5] border border-[#e8e2d5] text-stone-800">
+            <!-- Active task details or placeholder -->
+          </div>
+
+          <!-- Dalton Duration Switcher: 22m vs 45m -->
+          <div class="flex items-center p-1 rounded-xl bg-[#faf8f5] border border-[#e8e2d5] text-stone-800 max-w-xs mx-auto mb-6">
+            <button 
+              id="duration-btn-22"
+              onclick="setDurationMode(22)" 
+              class="flex-1 py-1.5 px-3 rounded-lg text-xs font-semibold bg-indigo-600 text-white shadow-md transition"
+            >
+              22:00 (Kurz)
+            </button>
+            <button 
+              id="duration-btn-45"
+              onclick="setDurationMode(45)" 
+              class="flex-1 py-1.5 px-3 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:text-white transition"
+            >
+              45:00 (Lang)
+            </button>
+          </div>
+
+          <!-- Large Circular Live Timer -->
+          <div class="relative w-64 h-64 mx-auto flex items-center justify-center my-2">
+            <!-- SVG Progress Ring -->
+            <svg class="w-full h-full -rotate-90 transform" viewBox="0 0 240 240">
+              <!-- Background static track -->
+              <circle
+                cx="120"
+                cy="120"
+                r="110"
+                stroke="#ede8df"
+                stroke-width="10"
+                fill="transparent"
+              />
+              <!-- Animated Foreground Stroke -->
+              <circle
+                id="timer-progress-circle"
+                cx="120"
+                cy="120"
+                r="110"
+                stroke="#6366f1"
+                stroke-width="10"
+                stroke-linecap="round"
+                fill="transparent"
+                stroke-dasharray="691.15"
+                stroke-dashoffset="0"
+                class="timer-ring-circle timer-glow"
+              />
+            </svg>
+
+            <!-- Center Countdown Readout -->
+            <div class="absolute inset-0 flex flex-col items-center justify-center text-center select-none">
+              <span id="timer-time-display" class="text-4xl md:text-5xl font-extrabold tracking-tight text-stone-900 font-mono-numbers">
+                22:00
+              </span>
+              <span id="timer-status-label" class="text-xs font-medium text-stone-500 mt-1">
+                22 Min Dalton-Zeiteinheit
+              </span>
+            </div>
+          </div>
+
+          <!-- Timer Controls -->
+          <div class="space-y-2.5 mt-6">
+            <!-- Primary Start/Pause -->
+            <button 
+              id="timer-start-btn" 
+              onclick="toggleTimer()" 
+              class="w-full py-3 px-4 rounded-xl font-semibold text-sm bg-indigo-600 hover:bg-indigo-500 text-white flex items-center justify-center gap-2 shadow-lg shadow-indigo-600/30 transition-all"
+            >
+              <i data-lucide="play" class="w-4 h-4 fill-current"></i>
+              <span>Fokus starten</span>
+            </button>
+
+            <!-- Secondary Actions Row -->
+            <div class="flex items-center gap-2">
+              <button 
+                onclick="resetTimer()" 
+                class="flex-1 py-2 px-3 rounded-xl text-xs font-medium bg-white hover:bg-stone-50 text-stone-700 border border-[#ded7ca] transition flex items-center justify-center gap-1.5"
+              >
+                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                <span>Zurücksetzen</span>
+              </button>
+
+              <button 
+                onclick="completeActiveTaskFromTimer()" 
+                class="flex-1 py-2 px-3 rounded-xl text-xs font-medium bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 transition flex items-center justify-center gap-1.5"
+              >
+                <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                <span>Erledigt markieren</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Ambient Concentration Audio Panel -->
+          <div class="mt-4 p-3 rounded-xl bg-[#faf8f5] border border-[#e8e2d5] text-stone-800 text-xs space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-slate-300 flex items-center gap-1.5 text-xs">
+                <i data-lucide="headphones" class="w-3.5 h-3.5 text-indigo-400"></i> Fokus-Hintergrundsound
+              </span>
+              <span id="ambient-sound-badge" class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 font-mono">Aus</span>
+            </div>
+            <div class="grid grid-cols-4 gap-1.5 text-[11px] font-medium">
+              <button type="button" onclick="toggleAmbientSound('rain')" id="amb-btn-rain" class="py-1.5 px-1 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300 transition flex items-center justify-center gap-1">
+                🌧️ Regen
+              </button>
+              <button type="button" onclick="toggleAmbientSound('noise')" id="amb-btn-noise" class="py-1.5 px-1 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300 transition flex items-center justify-center gap-1">
+                🌊 Rauschen
+              </button>
+              <button type="button" onclick="toggleAmbientSound('lofi')" id="amb-btn-lofi" class="py-1.5 px-1 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300 transition flex items-center justify-center gap-1">
+                ☕ Lo-Fi
+              </button>
+              <button type="button" onclick="toggleAmbientSound('off')" id="amb-btn-off" class="py-1.5 px-1 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-400 transition flex items-center justify-center">
+                🔇 Aus
+              </button>
+            </div>
+          </div>
+
+          <!-- Quick Stamp Action to Dalton Pass -->
+          <div class="mt-2.5 flex items-center justify-between p-2.5 rounded-xl bg-amber-50/80 border border-amber-200/90 text-xs">
+            <div class="flex items-center gap-1.5 text-amber-900 font-semibold">
+              <i data-lucide="award" class="w-3.5 h-3.5 text-amber-400"></i>
+              <span>Dalton-Pass Stempel</span>
+            </div>
+            <button 
+              type="button" 
+              onclick="stampCurrentActiveUnit()" 
+              class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-indigo-600 hover:bg-indigo-500 text-white transition flex items-center gap-1 shadow"
+              title="Aktuelle Einheit als Stempel in den Wochenpass eintragen"
+            >
+              <span>+ Stempel eintragen</span>
+            </button>
+          </div>
+
+          <!-- ================= YELLOW DALTON WARNING BOX ================= -->
+          <!-- Appears when timer runs out (00:00) per Dalton Pedagogy Rule -->
+          <div id="timer-warning-box" class="mt-5 p-4 rounded-xl warning-box hidden transition-all duration-300">
+            <div class="flex items-start gap-3">
+              <div class="w-8 h-8 rounded-lg bg-amber-500/20 flex items-center justify-center text-amber-400 flex-shrink-0 mt-0.5">
+                <i data-lucide="alert-triangle" class="w-4 h-4"></i>
+              </div>
+              <div class="flex-1">
+                <h4 class="text-xs md:text-sm font-bold text-amber-300">
+                  Zeit abgelaufen!
+                </h4>
+                <p class="text-[11px] md:text-xs text-amber-200/90 mt-1 leading-relaxed">
+                  Wenn du nicht fertig bist, gib dem Fachlehrer Bescheid, um die Aufgabe anzupassen.
+                </p>
+                <div class="mt-3 flex flex-wrap gap-2">
+                  <button 
+                    onclick="markAsTeacherNoticeFromTimer()" 
+                    class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 transition flex items-center gap-1.5 shadow-md shadow-amber-500/20"
+                  >
+                    <i data-lucide="send" class="w-3.5 h-3.5"></i>
+                    Als "Lehrer benachrichtigen" markieren
+                  </button>
+                  <button 
+                    onclick="resetTimer()" 
+                    class="px-2.5 py-1.5 rounded-lg text-xs font-medium text-amber-300 hover:bg-amber-500/15 transition"
+                  >
+                    Schließen
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dalton Rule Info Note -->
+          <div class="mt-4 pt-3 border-t border-stone-200 text-[11px] text-stone-500 flex items-center gap-2 justify-center">
+            <i data-lucide="info" class="w-3 h-3 text-slate-400"></i>
+            <span>Dalton-Prinzip: Eigenverantwortung & Zeitbudget</span>
+          </div>
+
+        </div>
+
+      </aside>
+
+    </div>
+  </main>
+
+  <!-- ================= DESIGN SYSTEM SHOWCASE (From UI Screenshot bottom) ================= -->
+  <footer class="max-w-7xl mx-auto w-full px-4 lg:px-8 py-8 border-t border-stone-200/80 mt-10">
+    <div class="glass-card rounded-2xl p-6 border border-slate-800/80 mb-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-stone-200 pb-3 mb-4">
+        <div>
+          <h3 class="text-sm font-bold text-stone-900 uppercase tracking-wider">DaltonMate Design System & Richtlinien</h3>
+          <p class="text-xs text-slate-400">Übersicht aller standardisierten Komponenten & Dalton-Farbcodierung</p>
+        </div>
+        <button onclick="resetToSampleData()" class="text-xs text-slate-400 hover:text-indigo-400 flex items-center gap-1 transition">
+          <i data-lucide="refresh-cw" class="w-3 h-3"></i>
+          Beispieldaten wiederherstellen
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 text-xs">
+        
+        <!-- Block 1: Schaltflächen -->
+        <div class="space-y-2">
+          <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wide">Schaltflächen</span>
+          <div class="space-y-2 pt-1">
+            <button class="w-full py-1.5 px-3 rounded-lg text-xs font-semibold bg-indigo-600 text-white flex items-center justify-center gap-1.5 shadow">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i> + Neue Aufgabe
+            </button>
+            <button class="w-full py-1.5 px-3 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 border border-slate-700 flex items-center justify-center gap-1.5">
+              <i data-lucide="download-cloud" class="w-3.5 h-3.5"></i> TaskCards importieren
+            </button>
+            <button class="w-full py-1.5 px-3 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 flex items-center justify-center gap-1.5">
+              <i data-lucide="alert-triangle" class="w-3.5 h-3.5"></i> Als "Lehrer benachrichtigen"
+            </button>
+          </div>
+        </div>
+
+        <!-- Block 2: Status & Priorität -->
+        <div class="space-y-2">
+          <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wide">Status & Priorität</span>
+          <div class="flex flex-wrap gap-1.5 pt-1">
+            <span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-slate-800 text-slate-200 border border-slate-700">Offen</span>
+            <span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">Erledigt</span>
+            <span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30">Lehrer benachrichtigen</span>
+          </div>
+          <div class="flex gap-2 pt-1">
+            <span class="px-2 py-0.5 rounded text-[11px] font-bold bg-rose-500/20 text-rose-400 border border-rose-500/30">P1 Hoch</span>
+            <span class="px-2 py-0.5 rounded text-[11px] font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30">P2 Mittel</span>
+            <span class="px-2 py-0.5 rounded text-[11px] font-bold bg-slate-700 text-slate-300 border border-slate-600">P3 Normal</span>
+          </div>
+        </div>
+
+        <!-- Block 3: Fokus & Einheiten -->
+        <div class="space-y-2">
+          <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wide">Fokus & Einheiten</span>
+          <div class="flex items-center gap-3 pt-1">
+            <div class="w-16 h-16 rounded-full border-2 border-indigo-500 flex flex-col items-center justify-center text-center">
+              <span class="text-xs font-bold text-white font-mono-numbers">22:00</span>
+              <span class="text-[8px] text-slate-400">Kurze Einheit</span>
+            </div>
+            <div class="w-16 h-16 rounded-full border-2 border-violet-500 flex flex-col items-center justify-center text-center">
+              <span class="text-xs font-bold text-white font-mono-numbers">45:00</span>
+              <span class="text-[8px] text-slate-400">Lange Einheit</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Block 4: Fächer & Farben -->
+        <div class="space-y-2">
+          <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wide">Fächer & Farben</span>
+          <div class="flex flex-wrap gap-1.5 pt-1">
+            <span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-blue-500/20 text-blue-400 border border-blue-500/30">Mathe</span>
+            <span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-rose-500/20 text-rose-400 border border-rose-500/30">Deutsch</span>
+            <span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-purple-500/20 text-purple-400 border border-purple-500/30">Englisch</span>
+            <span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-amber-500/20 text-amber-400 border border-amber-500/30">BWL</span>
+            <span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">Informatik</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Copyright / School credit -->
+    <div class="text-center text-xs text-slate-500 py-2">
+      <p>DaltonMate – Entwickelt für selbstverantwortliches Lernen im Dalton-Plan an deutschen Schulen (z. B. BBS Andernach).</p>
+      <p class="text-[11px] text-slate-600 mt-1">Alle Aufgaben & Daten werden sicher lokal im Browser (LocalStorage) gespeichert.</p>
+    </div>
+  </footer>
+
+  <!-- ================= MODAL 1: TaskCards AutoParser Hub (BBS Andernach) ================= -->
+  <div id="taskcards-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/40 backdrop-blur-sm hidden modal-backdrop">
+    <div class="glass-card rounded-2xl w-full max-w-xl p-6 border border-[#ded7ca] shadow-2xl modal-content bg-white max-h-[92vh] flex flex-col">
+      
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between border-b border-stone-200 pb-3 mb-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-indigo-500/20 flex items-center justify-center text-indigo-400">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-stone-900 flex items-center gap-2">
+              <span>TaskCards AutoParser</span>
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">BBS Andernach</span>
+            </h3>
+            <p class="text-xs text-slate-400">Automatische Erkennung von Fächern, Lehrern, 22/45 Min &amp; Kalenderwochen</p>
+          </div>
+        </div>
+        <button onclick="closeTaskCardsModal()" class="text-stone-400 hover:text-stone-700 p-1 rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Quick 1-Click Sync Banner for BBS Andernach -->
+      <div class="mb-3 p-3 rounded-xl bg-gradient-to-r from-indigo-900/40 via-purple-900/30 to-slate-900/50 border border-indigo-500/30 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-7 h-7 rounded-lg bg-indigo-600 flex items-center justify-center text-white flex-shrink-0">
+            <i data-lucide="zap" class="w-3.5 h-3.5"></i>
+          </div>
+          <div class="min-w-0">
+            <h4 class="text-xs font-bold text-white truncate">BBS Andernach Board synchronisieren</h4>
+            <p class="text-[11px] text-slate-300 truncate">Offizielle Dalton-Aufgaben für die ausgewählte Woche laden</p>
+          </div>
+        </div>
+        <button 
+          type="button" 
+          onclick="syncBBSAndernachBoard()" 
+          class="px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white flex items-center gap-1.5 transition flex-shrink-0 shadow"
+        >
+          <span>Jetzt laden</span>
+          <i data-lucide="arrow-right" class="w-3 h-3"></i>
+        </button>
+      </div>
+
+      <!-- Textarea Input & Action Bar -->
+      <div class="space-y-3 flex-1 overflow-y-auto pr-1">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <label class="text-xs font-semibold text-slate-300">TaskCards-Text oder Board-Link einfügen:</label>
+          <div class="flex items-center gap-2">
+            <button 
+              type="button" 
+              onclick="autoParseFromClipboard()" 
+              class="text-xs text-indigo-400 hover:text-indigo-300 font-semibold flex items-center gap-1 hover:underline"
+              title="Kopierten Inhalt automatisch auslesen und parsen"
+            >
+              <i data-lucide="clipboard" class="w-3 h-3"></i>
+              Aus Zwischenablage
+            </button>
+            <span class="text-slate-600">•</span>
+            <button 
+              type="button" 
+              onclick="insertSampleTaskCards()" 
+              class="text-xs text-slate-400 hover:text-slate-200 underline font-medium"
+            >
+              Beispiel einfügen
+            </button>
+          </div>
+        </div>
+
+        <textarea 
+          id="taskcards-textarea" 
+          rows="5" 
+          placeholder="Füge hier Text aus TaskCards ein (z. B. 'BU - M. Brenner - 22 Min' oder '🔵LW 09: 19.10. - 23.10. (43. KW)🔵' oder den Link zum Board)..."
+          class="w-full p-3 rounded-xl bg-[#fcfaf7] border border-[#ded7ca] text-xs text-stone-900 placeholder-slate-500 focus:outline-none focus:border-indigo-500 font-mono-numbers leading-relaxed resize-none"
+        ></textarea>
+
+        <!-- Live Parsed Preview -->
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
+              <span>AutoParser Live-Vorschau:</span>
+            </span>
+            <span id="taskcards-count-badge" class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-indigo-400 border border-slate-700">0 erkannt</span>
+          </div>
+          <div id="taskcards-preview" class="max-h-36 overflow-y-auto space-y-1.5 p-2 rounded-xl bg-[#f7f4ee] border border-[#ded7ca]">
+            <p class="text-xs text-slate-500 italic p-3 text-center">Füge oben Text oder einen Link ein, um eine Live-Vorschau zu sehen.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="mt-4 pt-3 border-t border-stone-200 flex items-center justify-between gap-2.5">
+        <span class="text-[11px] text-slate-500 hidden sm:inline">Erkennt Fächer, Lehrkräfte, Zeiten &amp; KW</span>
+        <div class="flex items-center gap-2">
+          <button 
+            type="button" 
+            onclick="closeTaskCardsModal()" 
+            class="px-4 py-2 rounded-xl text-xs font-medium text-stone-600 hover:bg-stone-100 transition"
+          >
+            Abbrechen
+          </button>
+          <button 
+            type="button" 
+            onclick="executeTaskCardsImport()" 
+            class="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white flex items-center gap-1.5 shadow-md shadow-indigo-600/30 transition"
+          >
+            <i data-lucide="check" class="w-4 h-4"></i>
+            <span>Aufgaben importieren</span>
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ================= MODAL 2: Neue Aufgabe Erstellen ================= -->
+  <div id="new-task-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/40 backdrop-blur-sm hidden modal-backdrop">
+    <div class="glass-card rounded-2xl w-full max-w-lg p-6 border border-[#ded7ca] shadow-2xl modal-content bg-white max-h-[90vh] overflow-y-auto">
+      
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between border-b border-stone-200 pb-3 mb-4">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-indigo-500/20 flex items-center justify-center text-indigo-400">
+            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-white">Neue Aufgabe erstellen</h3>
+            <p class="text-xs text-slate-400">Trage deine Dalton-Aufgabe für diese Woche ein</p>
+          </div>
+        </div>
+        <button onclick="closeNewTaskModal()" class="text-stone-400 hover:text-stone-700 p-1 rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- New Task Form -->
+      <form id="new-task-form" onsubmit="saveNewTask(event)" class="space-y-4">
+        
+        <!-- Title -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Titel der Aufgabe *</label>
+          <input 
+            type="text" 
+            id="task-title-input" 
+            required 
+            placeholder="z. B. Lineare Gleichungssysteme Aufgaben S. 45"
+            class="w-full px-3.5 py-2 rounded-xl bg-[#fcfaf7] border border-[#ded7ca] text-xs text-stone-900 placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/30 transition"
+          />
+        </div>
+
+        <!-- Subject & Week Row -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Fach *</label>
+            <select 
+              id="task-subject-select" 
+              class="w-full px-3 py-2 rounded-xl bg-[#fcfaf7] border border-[#ded7ca] text-xs text-stone-900 focus:outline-none focus:border-indigo-500 cursor-pointer"
+            >
+              <option value="Mathe">Mathe (Blau)</option>
+              <option value="Deutsch">Deutsch (Rot/Rosa)</option>
+              <option value="Englisch">Englisch (Lila)</option>
+              <option value="BWL">BWL (Gelb/Amber)</option>
+              <option value="Informatik">Informatik (Grün)</option>
+              <option value="Sonstiges">Sonstiges</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Dalton-Woche</label>
+            <select 
+              id="task-week-select" 
+              class="w-full px-3 py-2 rounded-xl bg-[#fcfaf7] border border-[#ded7ca] text-xs text-stone-900 focus:outline-none focus:border-indigo-500 cursor-pointer"
+            >
+              <option value="Dalton-Woche 42">Dalton-Woche 42 (Herbstferien)</option>
+              <option value="Dalton-Woche 43">Dalton-Woche 43 (LW 09)</option>
+              <option value="Dalton-Woche 44" selected>Dalton-Woche 44 (LW 10 - Heute)</option>
+              <option value="Dalton-Woche 45">Dalton-Woche 45 (LW 11)</option>
+              <option value="Dalton-Woche 46">Dalton-Woche 46 (LW 12)</option>
+              <option value="Dalton-Woche 47">Dalton-Woche 47 (LW 13)</option>
+              <option value="Dalton-Woche 48">Dalton-Woche 48 (LW 14)</option>
+              <option value="Dalton-Woche 49">Dalton-Woche 49 (LW 15)</option>
+              <option value="Dalton-Woche 50">Dalton-Woche 50 (LW 16)</option>
+              <option value="Dalton-Woche 51">Dalton-Woche 51 (LW 17)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Room & Teacher -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Dalton-Raum / Fachlehrer</label>
+          <input 
+            type="text" 
+            id="task-room-input" 
+            placeholder="z. B. Raum A102 • Hr. Becker"
+            class="w-full px-3.5 py-2 rounded-xl bg-[#fcfaf7] border border-[#ded7ca] text-xs text-stone-900 placeholder-slate-500 focus:outline-none focus:border-indigo-500 transition"
+          />
+        </div>
+
+        <!-- Priority Radio Select -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1.5">Priorität</label>
+          <div class="grid grid-cols-3 gap-2">
+            <label class="cursor-pointer">
+              <input type="radio" name="task-priority" value="P1" class="peer sr-only" />
+              <div class="p-2 rounded-xl text-center border border-slate-800 bg-slate-900 text-xs font-semibold peer-checked:bg-rose-500/20 peer-checked:text-rose-400 peer-checked:border-rose-500 transition">
+                P1 (Hoch)
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="task-priority" value="P2" class="peer sr-only" checked />
+              <div class="p-2 rounded-xl text-center border border-slate-800 bg-slate-900 text-xs font-semibold peer-checked:bg-amber-500/20 peer-checked:text-amber-400 peer-checked:border-amber-500 transition">
+                P2 (Mittel)
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="task-priority" value="P3" class="peer sr-only" />
+              <div class="p-2 rounded-xl text-center border border-slate-800 bg-slate-900 text-xs font-semibold peer-checked:bg-slate-700 peer-checked:text-white peer-checked:border-slate-500 transition">
+                P3 (Normal)
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Duration Toggle (22m vs 45m Dalton Rule) -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1.5">Dalton-Dauer</label>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="cursor-pointer">
+              <input type="radio" name="task-duration" value="22" class="peer sr-only" checked />
+              <div class="p-2.5 rounded-xl text-center border border-slate-800 bg-slate-900 text-xs font-bold peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:border-indigo-500 transition flex items-center justify-center gap-1.5">
+                <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+                22 Min (Kurz)
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="task-duration" value="45" class="peer sr-only" />
+              <div class="p-2.5 rounded-xl text-center border border-slate-800 bg-slate-900 text-xs font-bold peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:border-indigo-500 transition flex items-center justify-center gap-1.5">
+                <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+                45 Min (Lang)
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Description / Notes -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Beschreibung / Notizen</label>
+          <textarea 
+            id="task-desc-input" 
+            rows="3" 
+            placeholder="Aufgabenstellungen, Seitenzahlen oder Fragen an den Lehrer..."
+            class="w-full p-3 rounded-xl bg-[#fcfaf7] border border-[#ded7ca] text-xs text-stone-900 placeholder-slate-500 focus:outline-none focus:border-indigo-500 resize-none transition"
+          ></textarea>
+        </div>
+
+        <!-- Form Actions -->
+        <div class="pt-3 border-t border-stone-200 flex items-center justify-end gap-2.5">
+          <button 
+            type="button" 
+            onclick="closeNewTaskModal()" 
+            class="px-4 py-2 rounded-xl text-xs font-medium text-stone-600 hover:bg-stone-100 transition"
+          >
+            Abbrechen
+          </button>
+          <button 
+            type="submit" 
+            class="px-5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white flex items-center gap-1.5 shadow-md shadow-indigo-600/30 transition"
+          >
+            <i data-lucide="check" class="w-4 h-4"></i>
+            <span>Aufgabe speichern</span>
+          </button>
+        </div>
+
+      </form>
+
+    </div>
+  </div>
+
+  <!-- ================= MODAL 3: Dalton Rückmeldezettel ("Lehrer benachrichtigen") ================= -->
+  <div id="feedback-slip-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/40 backdrop-blur-sm hidden modal-backdrop">
+    <div class="glass-card rounded-2xl w-full max-w-lg p-6 border border-amber-300/80 shadow-2xl modal-content bg-white max-h-[90vh] overflow-y-auto">
+      
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between border-b border-stone-200 pb-3 mb-4">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-amber-500/20 flex items-center justify-center text-amber-400">
+            <i data-lucide="file-text" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-white">Dalton-Rückmeldezettel</h3>
+            <p class="text-xs text-slate-400">Pädagogische Rückmeldung an deine Fachlehrkraft</p>
+          </div>
+        </div>
+        <button onclick="closeFeedbackSlipModal()" class="text-stone-400 hover:text-stone-700 p-1 rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Slip Content populated dynamically -->
+      <div id="feedback-slip-content" class="my-4"></div>
+
+      <!-- Modal Actions -->
+      <div class="pt-3 border-t border-stone-200 flex flex-wrap items-center justify-between gap-2">
+        <button 
+          type="button" 
+          onclick="window.print()" 
+          class="px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-800 text-slate-300 hover:text-white border border-slate-700 flex items-center gap-1.5"
+        >
+          <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+          Drucken
+        </button>
+
+        <div class="flex items-center gap-2">
+          <button 
+            type="button" 
+            onclick="copyFeedbackSlipToClipboard()" 
+            class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-amber-500 hover:bg-amber-400 text-slate-950 flex items-center gap-1.5 transition shadow"
+          >
+            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+            Text kopieren
+          </button>
+          <button 
+            type="button" 
+            onclick="closeFeedbackSlipModal()" 
+            class="px-4 py-1.5 rounded-xl text-xs font-medium text-stone-600 hover:bg-stone-100 transition"
+          >
+            Fertig
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ================= MODAL 4: Schülerprofil & Cookie-Verwaltung ================= -->
+  <div id="user-profile-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/40 backdrop-blur-sm hidden modal-backdrop">
+    <div class="glass-card rounded-2xl w-full max-w-xl p-5 md:p-6 border border-[#ded7ca] shadow-2xl modal-content bg-white max-h-[92vh] flex flex-col">
+      
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between border-b border-stone-200 pb-3 mb-3 flex-shrink-0">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 via-indigo-500 to-violet-400 flex items-center justify-center text-white shadow-lg shadow-indigo-500/20">
+            <i data-lucide="user-check" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-lg font-bold text-white flex items-center gap-2">
+              Schülerprofil &amp; Cookies
+              <span class="text-[10px] font-semibold uppercase px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">Lokal gesichert</span>
+            </h3>
+            <p class="text-xs text-slate-400">Speichert deine Identität, Schulklasse &amp; automatische Aufgaben-Aktualisierung</p>
+          </div>
+        </div>
+        <button onclick="closeUserProfileModal()" class="text-stone-400 hover:text-stone-700 p-1 rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="user-profile-form" onsubmit="saveUserProfile(event)" class="flex flex-col flex-1 overflow-hidden">
+        
+        <div class="flex-1 overflow-y-auto pr-1 space-y-3.5">
+          <!-- Profile Section -->
+          <div class="p-3.5 rounded-xl bg-[#faf8f5] border border-[#ded7ca] space-y-3">
+            <div class="flex items-center justify-between">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-indigo-400 flex items-center gap-1.5">
+                <i data-lucide="user" class="w-4 h-4"></i> Schülerdaten
+              </h4>
+              <span class="text-[11px] text-slate-500 font-mono">Cookie: dalton_user_*</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Dein Name</label>
+                <input 
+                  type="text" 
+                  id="profile-name-input" 
+                  placeholder="z. B. Max Mustermann" 
+                  class="w-full px-3 py-2 rounded-xl bg-[#fcfaf7] border border-[#ded7ca] text-xs text-stone-900 placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
+                />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Schulklasse / Bildungsgang</label>
+                <input 
+                  type="text" 
+                  id="profile-class-input" 
+                  placeholder="z. B. BF2TEWV26 (BBS Andernach)" 
+                  class="w-full px-3 py-2 rounded-xl bg-[#fcfaf7] border border-[#ded7ca] text-xs text-stone-900 placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
+                />
+              </div>
+            </div>
+
+            <!-- Default Focus Duration -->
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1.5">Bevorzugte Dalton-Fokuszeit</label>
+              <div class="grid grid-cols-2 gap-2">
+                <label class="flex items-center gap-2.5 p-2 rounded-xl bg-[#faf8f5] border border-[#ded7ca] hover:border-slate-700 cursor-pointer transition">
+                  <input type="radio" name="profile-duration" value="22" id="profile-dur-22" class="text-indigo-600 focus:ring-indigo-500" />
+                  <div>
+                    <div class="text-xs font-bold text-white">22 Minuten</div>
+                    <div class="text-[10px] text-slate-400">Schnelle Einheiten &amp; Modulaufgaben</div>
+                  </div>
+                </label>
+                <label class="flex items-center gap-2.5 p-2 rounded-xl bg-[#faf8f5] border border-[#ded7ca] hover:border-slate-700 cursor-pointer transition">
+                  <input type="radio" name="profile-duration" value="45" id="profile-dur-45" class="text-indigo-600 focus:ring-indigo-500" />
+                  <div>
+                    <div class="text-xs font-bold text-white">45 Minuten</div>
+                    <div class="text-[10px] text-slate-400">Volle Dalton-Stunde &amp; Vertiefung</div>
+                  </div>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Auto-Sync & Automation Section -->
+          <div class="p-3.5 rounded-xl bg-[#faf8f5] border border-[#ded7ca] space-y-3">
+            <div class="flex items-center justify-between">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
+                <i data-lucide="refresh-cw" class="w-4 h-4"></i> Automatische Wochen- &amp; Aufgaben-Synchronisation
+              </h4>
+              <span class="text-[11px] text-slate-500 font-mono">Cookie: dalton_auto_sync</span>
+            </div>
+
+            <div class="flex items-center justify-between gap-4 p-2 rounded-xl bg-[#f7f4ee] border border-[#ded7ca]/80">
+              <div>
+                <div class="text-xs font-semibold text-white">Immer auf neuesten Stand schalten</div>
+                <div class="text-[11px] text-slate-400 leading-relaxed">
+                  Beim Öffnen der Website automatisch die aktuelle Schulwoche wählen und neueste Aufgaben synchronisieren.
+                </div>
+              </div>
+              <label class="switch flex-shrink-0">
+                <input type="checkbox" id="profile-autosync-toggle" checked />
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div class="flex items-center justify-between gap-4 p-2 rounded-xl bg-[#f7f4ee] border border-[#ded7ca]/80">
+              <div>
+                <div class="text-xs font-semibold text-white">Audio-Signale &amp; Timer-Gong</div>
+                <div class="text-[11px] text-slate-400">Gong-Sound abspielen wenn der Fokus-Timer abläuft</div>
+              </div>
+              <label class="switch flex-shrink-0">
+                <input type="checkbox" id="profile-sound-toggle" checked />
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <!-- Sync Action & Meta -->
+            <div class="pt-2 flex flex-wrap items-center justify-between gap-2 border-t border-stone-200">
+              <div class="text-[11px] text-slate-400">
+                <span>Letzte Synchronisation: </span>
+                <strong id="profile-last-sync-text" class="text-emerald-400 font-mono">Gerade eben</strong>
+              </div>
+              <button 
+                type="button" 
+                onclick="manualSyncTasks(true)" 
+                class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 transition flex items-center gap-1.5"
+              >
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                Jetzt manuell abgleichen
+              </button>
+            </div>
+          </div>
+
+          <!-- Live Cookie Inspector Table -->
+          <div class="p-3.5 rounded-xl bg-[#faf8f5] border border-[#ded7ca] space-y-2">
+            <div class="flex items-center justify-between">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
+                <i data-lucide="cookie" class="w-4 h-4"></i> Live Cookie-Inspektor
+              </h4>
+              <span class="text-[10px] text-slate-400">Aktive Browser-Cookies</span>
+            </div>
+            
+            <div class="overflow-x-auto rounded-lg border border-slate-800 max-h-32 overflow-y-auto">
+              <table class="w-full text-left text-xs text-slate-300">
+                <thead class="bg-slate-950/90 text-[10px] uppercase font-mono text-slate-400 border-b border-slate-800 sticky top-0">
+                  <tr>
+                    <th class="px-3 py-2">Cookie-Name</th>
+                    <th class="px-3 py-2">Gespeicherter Wert</th>
+                    <th class="px-3 py-2">Zweck</th>
+                  </tr>
+                </thead>
+                <tbody id="cookie-inspector-tbody" class="divide-y divide-slate-800/60 font-mono text-[11px]">
+                  <!-- Populated dynamically via renderCookieTable() -->
+                </tbody>
+              </table>
+            </div>
+
+            <div class="flex items-center justify-between pt-1">
+              <p class="text-[10px] text-slate-500">
+                DSGVO-konform: Daten verbleiben ausschließlich lokal in deinem Browser.
+              </p>
+              <button 
+                type="button" 
+                onclick="clearAllDaltonCookies()" 
+                class="text-[11px] text-rose-400 hover:text-rose-300 hover:underline flex items-center gap-1 transition"
+              >
+                <i data-lucide="trash-2" class="w-3 h-3"></i>
+                Alle Cookies löschen
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Modal Actions (Sticky bottom bar) -->
+        <div class="pt-3 mt-2 border-t border-stone-200 flex items-center justify-end gap-2.5 flex-shrink-0">
+          <button 
+            type="button" 
+            onclick="closeUserProfileModal()" 
+            class="px-4 py-2 rounded-xl text-xs font-medium text-stone-400 hover:text-stone-700 hover:bg-slate-800 transition"
+          >
+            Abbrechen
+          </button>
+          <button 
+            type="submit" 
+            class="px-5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white transition flex items-center gap-2 shadow-lg shadow-indigo-600/30"
+          >
+            <i data-lucide="check" class="w-4 h-4"></i>
+            In Cookies speichern
+          </button>
+        </div>
+
+      </form>
+
+    </div>
+  </div>
+
+  <!-- ================= MODAL 5: Digitaler Dalton-Wochenpass & Stempelkarte ================= -->
+  <div id="dalton-pass-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/40 backdrop-blur-sm hidden modal-backdrop">
+    <div class="glass-card rounded-2xl w-full max-w-2xl p-6 border border-amber-300/80 shadow-2xl modal-content bg-white max-h-[92vh] overflow-y-auto">
+      
+      <!-- Pass Header -->
+      <div class="flex items-center justify-between border-b border-stone-200 pb-3 mb-4">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-amber-500 to-yellow-400 text-slate-950 flex items-center justify-center font-black shadow-lg shadow-amber-500/20">
+            <i data-lucide="award" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-lg font-bold text-white flex items-center gap-2">
+              Digitaler Dalton-Wochenpass
+              <span class="text-[10px] font-semibold uppercase px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">BBS Andernach</span>
+            </h3>
+            <p class="text-xs text-slate-400">Offizieller Nachweis deiner Dalton-Fokusstunden mit Lehrkraft-Stempeln</p>
+          </div>
+        </div>
+        <button onclick="closeDaltonPassModal()" class="text-stone-400 hover:text-stone-700 p-1 rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Student & Week Overview Header (Formatted for print & screen) -->
+      <div class="p-4 rounded-xl bg-[#faf8f5] border border-[#e8e2d5] text-stone-800 mb-5">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+          <div>
+            <span class="text-[10px] uppercase font-bold text-slate-500">Schüler/in:</span>
+            <div id="pass-student-name" class="font-semibold text-white truncate">Max Mustermann</div>
+          </div>
+          <div>
+            <span class="text-[10px] uppercase font-bold text-slate-500">Klasse:</span>
+            <div id="pass-student-class" class="font-semibold text-white truncate">BF2TEWV26</div>
+          </div>
+          <div>
+            <span class="text-[10px] uppercase font-bold text-slate-500">Woche:</span>
+            <div id="pass-week-name" class="font-semibold text-indigo-300">Dalton-Woche 44</div>
+          </div>
+          <div>
+            <span class="text-[10px] uppercase font-bold text-slate-500">Status:</span>
+            <div id="pass-target-status" class="font-bold text-emerald-400">0 von 4 Einheiten</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 Stamp Slots (Stempelkarte) -->
+      <div class="mb-5">
+        <div class="flex items-center justify-between mb-2.5">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
+            <i data-lucide="stamp" class="w-4 h-4"></i> Dalton-Stempelfelder (Pflicht: 4 Einheiten / Woche)
+          </h4>
+          <button 
+            type="button" 
+            onclick="manuallyAddStampPrompt()" 
+            class="text-[11px] font-semibold text-indigo-400 hover:text-indigo-300 hover:underline flex items-center gap-1"
+          >
+            + Stempel manuell nachtragen
+          </button>
+        </div>
+
+        <div id="pass-stamp-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <!-- Dynamically populated by renderDaltonPass() -->
+        </div>
+      </div>
+
+      <!-- Official School Signature Section (visible in Print & Modal) -->
+      <div class="p-4 rounded-xl bg-[#f7f4ee] border border-[#ded7ca]/80 mb-5 text-xs text-slate-300 space-y-3">
+        <span class="text-[11px] font-bold uppercase text-slate-400">Pädagogische Bestätigung:</span>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+          <div class="border-t border-dashed border-slate-700 pt-2 text-[10px] text-slate-400 text-center">
+            Unterschrift Fachlehrer/in (Dalton-Aufsicht)
+          </div>
+          <div class="border-t border-dashed border-slate-700 pt-2 text-[10px] text-slate-400 text-center">
+            Kenntnisnahme Erziehungsberechtigte / Schüler
+          </div>
+        </div>
+      </div>
+
+      <!-- Pass Actions -->
+      <div class="pt-3 border-t border-stone-200 flex flex-wrap items-center justify-between gap-2.5">
+        <button 
+          type="button" 
+          onclick="window.print()" 
+          class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-200 hover:text-white border border-slate-700 flex items-center gap-2 transition"
+        >
+          <i data-lucide="printer" class="w-4 h-4 text-indigo-400"></i>
+          Als A4-Wochenpass drucken
+        </button>
+
+        <div class="flex items-center gap-2">
+          <button 
+            type="button" 
+            onclick="clearWeekStamps()" 
+            class="text-xs text-rose-400 hover:underline px-2 py-1"
+          >
+            Woche zurücksetzen
+          </button>
+          <button 
+            type="button" 
+            onclick="closeDaltonPassModal()" 
+            class="px-5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white transition"
+          >
+            Fertig
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ================= MODAL 6: Dalton-Raumfinder & Lehrkräfte-Radar ================= -->
+  <div id="room-finder-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/40 backdrop-blur-sm hidden modal-backdrop">
+    <div class="glass-card rounded-2xl w-full max-w-2xl p-6 border border-emerald-300/80 shadow-2xl modal-content bg-white max-h-[92vh] flex flex-col">
+      
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between border-b border-stone-200 pb-3 mb-4 flex-shrink-0">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-500 to-teal-400 text-slate-950 flex items-center justify-center font-black shadow-lg shadow-emerald-500/20">
+            <i data-lucide="map-pin" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-lg font-bold text-white flex items-center gap-2">
+              Dalton-Raumfinder &amp; Lehrkräfte-Radar
+              <span class="text-[10px] font-semibold uppercase px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">BBS Andernach</span>
+            </h3>
+            <p class="text-xs text-slate-400">Finde sofort heraus, welcher Lehrer in welchem Raum sitzt und welche Aufgaben betreut werden</p>
+          </div>
+        </div>
+        <button onclick="closeRoomFinderModal()" class="text-stone-400 hover:text-stone-700 p-1 rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Search Input -->
+      <div class="mb-4 flex-shrink-0">
+        <div class="relative">
+          <i data-lucide="search" class="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <input 
+            type="text" 
+            id="room-finder-search-input" 
+            oninput="renderRoomFinderList()" 
+            placeholder="Lehrername (z. B. Brenner, Makosch) oder Raum (A102, C204) suchen..." 
+            class="w-full pl-9 pr-3 py-2 rounded-xl bg-[#fcfaf7] border border-[#ded7ca] text-xs text-stone-900 placeholder-slate-500 focus:outline-none focus:border-emerald-500"
+          />
+        </div>
+      </div>
+
+      <!-- Teacher & Room Cards Grid -->
+      <div id="room-finder-list" class="flex-1 overflow-y-auto pr-1 space-y-3">
+        <!-- Dynamically populated by renderRoomFinderList() -->
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="pt-3 mt-3 border-t border-stone-200 flex items-center justify-between flex-shrink-0 text-xs">
+        <span class="text-slate-500">Klicke auf "Aufgaben anzeigen", um das Dashboard direkt nach dieser Lehrkraft zu filtern.</span>
+        <button 
+          type="button" 
+          onclick="closeRoomFinderModal()" 
+          class="px-4 py-1.5 rounded-xl bg-slate-800 text-slate-300 hover:text-white transition font-medium"
+        >
+          Schließen
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ================= MODAL 7: Lernzeit-Statistiken, Fächer-Diagramm & XP-Badges ================= -->
+  <div id="analytics-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/40 backdrop-blur-sm hidden modal-backdrop">
+    <div class="glass-card rounded-2xl w-full max-w-2xl p-6 border border-[#ded7ca] shadow-2xl modal-content bg-white max-h-[92vh] overflow-y-auto">
+      
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between border-b border-stone-200 pb-3 mb-4">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 via-indigo-500 to-violet-400 text-white flex items-center justify-center font-black shadow-lg shadow-indigo-500/20">
+            <i data-lucide="bar-chart-2" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-lg font-bold text-white flex items-center gap-2">
+              Lernzeit-Statistiken &amp; Dalton-XP
+              <span class="text-[10px] font-semibold uppercase px-2 py-0.5 rounded-full bg-violet-500/20 text-violet-300 border border-violet-500/30">Analytics</span>
+            </h3>
+            <p class="text-xs text-slate-400">Verfolge deine Fokus-Minuten, Fächerverteilung und schalte Dalton-Erfolge frei</p>
+          </div>
+        </div>
+        <button onclick="closeAnalyticsModal()" class="text-stone-400 hover:text-stone-700 p-1 rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- KPI Summary Cards -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
+        <div class="p-3 rounded-xl bg-[#faf8f5] border border-[#ded7ca] text-center">
+          <span class="text-[10px] uppercase font-bold text-slate-400 block mb-1">Fokus-Zeit</span>
+          <span id="stats-total-minutes" class="text-xl font-extrabold text-indigo-400 font-mono-numbers">0 Min</span>
+        </div>
+        <div class="p-3 rounded-xl bg-[#faf8f5] border border-[#ded7ca] text-center">
+          <span class="text-[10px] uppercase font-bold text-slate-400 block mb-1">Erledigt-Quote</span>
+          <span id="stats-completion-rate" class="text-xl font-extrabold text-emerald-400 font-mono-numbers">0%</span>
+        </div>
+        <div class="p-3 rounded-xl bg-[#faf8f5] border border-[#ded7ca] text-center">
+          <span class="text-[10px] uppercase font-bold text-slate-400 block mb-1">Aktuelle Streak</span>
+          <span id="stats-streak" class="text-xl font-extrabold text-amber-400 font-mono-numbers">1 Tag 🔥</span>
+        </div>
+        <div class="p-3 rounded-xl bg-[#faf8f5] border border-[#ded7ca] text-center">
+          <span class="text-[10px] uppercase font-bold text-slate-400 block mb-1">Dalton-XP</span>
+          <span id="stats-xp" class="text-xl font-extrabold text-violet-400 font-mono-numbers">100 XP</span>
+        </div>
+      </div>
+
+      <!-- Fächer-Zeitverteilung Visual Bars -->
+      <div class="p-4 rounded-xl bg-[#faf8f5] border border-[#ded7ca] mb-5 space-y-3">
+        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center justify-between">
+          <span>Zeit- &amp; Aufgabenverteilung nach Fächern</span>
+          <span class="text-[11px] text-slate-500 font-normal">Minuten &amp; Aufgaben</span>
+        </h4>
+        <div id="stats-subject-bars" class="space-y-2.5">
+          <!-- Populated dynamically via renderAnalytics() -->
+        </div>
+      </div>
+
+      <!-- Dalton Gamification Badges Showcase -->
+      <div class="p-4 rounded-xl bg-[#faf8f5] border border-[#ded7ca] mb-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
+            <i data-lucide="award" class="w-4 h-4"></i> Dalton-Abzeichen &amp; Erfolge
+          </h4>
+          <span id="stats-badges-count" class="text-[11px] text-slate-400 font-medium">1 / 5 freigeschaltet</span>
+        </div>
+        <div id="stats-badges-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <!-- Populated dynamically via renderAnalytics() -->
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="pt-3 border-t border-stone-200 flex items-center justify-end">
+        <button 
+          type="button" 
+          onclick="closeAnalyticsModal()" 
+          class="px-5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white transition"
+        >
+          Schließen
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ================= MODAL 8: Wochenplan teilen per QR-Code & Link ================= -->
+  <div id="share-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/40 backdrop-blur-sm hidden modal-backdrop">
+    <div class="glass-card rounded-2xl w-full max-w-lg p-6 border border-cyan-300/80 shadow-2xl modal-content bg-white max-h-[92vh] overflow-y-auto">
+      
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between border-b border-stone-200 pb-3 mb-4">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-500 to-blue-500 text-slate-950 flex items-center justify-center font-black shadow-lg shadow-cyan-500/20">
+            <i data-lucide="share-2" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-lg font-bold text-white flex items-center gap-2">
+              Wochenplan teilen &amp; QR-Code
+              <span class="text-[10px] font-semibold uppercase px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">Mitschüler</span>
+            </h3>
+            <p class="text-xs text-slate-400">Teile deinen Dalton-Plan der BBS Andernach mit deiner Klasse</p>
+          </div>
+        </div>
+        <button onclick="closeShareModal()" class="text-stone-400 hover:text-stone-700 p-1 rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- QR Code & Summary Section -->
+      <div class="space-y-4">
+        
+        <!-- Live SVG QR-Code Box -->
+        <div class="p-4 rounded-xl bg-slate-950/80 border border-slate-800 flex flex-col items-center justify-center text-center">
+          <div id="share-qr-container" class="bg-white p-3 rounded-xl shadow-lg inline-block mb-3">
+            <!-- Injected dynamically as SVG QR matrix -->
+          </div>
+          <p class="text-[11px] text-slate-400 max-w-xs">
+            Mit Smartphone-Kamera scannen, um DaltonMate sofort auf dem Handy zu öffnen oder die Aufgaben zu übernehmen.
+          </p>
+        </div>
+
+        <!-- Shareable Text Summary (WhatsApp / Teams) -->
+        <div class="p-3.5 rounded-xl bg-[#faf8f5] border border-[#ded7ca] space-y-2">
+          <span class="text-[11px] font-bold text-slate-300 block">Kopierfertige Zusammenfassung (für WhatsApp &amp; MS Teams):</span>
+          <textarea 
+            id="share-text-preview" 
+            rows="3" 
+            readonly 
+            class="w-full p-2.5 rounded-lg bg-slate-950/80 border border-slate-800 text-xs text-slate-300 font-mono focus:outline-none resize-none"
+          ></textarea>
+          <div class="flex items-center gap-2">
+            <button 
+              type="button" 
+              onclick="copyShareText()" 
+              class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-cyan-600 hover:bg-cyan-500 text-white transition flex items-center gap-1.5 shadow"
+            >
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+              Text für Teams / WhatsApp kopieren
+            </button>
+            <button 
+              type="button" 
+              onclick="exportWeeklyTasksJSON()" 
+              class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition flex items-center gap-1"
+            >
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              JSON Export
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="pt-3 mt-4 border-t border-stone-200 flex items-center justify-end">
+        <button 
+          type="button" 
+          onclick="closeShareModal()" 
+          class="px-5 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:text-white transition"
+        >
+          Fertig
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ================= Cookie Consent Banner ================= -->
+  <div id="cookie-consent-banner" class="fixed bottom-4 left-4 right-4 md:left-auto md:right-6 md:max-w-md z-40 glass-card p-4 rounded-2xl shadow-2xl border border-[#ded7ca] transition-all duration-300 hidden bg-white">
+    <div class="flex items-start gap-3">
+      <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-800 flex items-center justify-center flex-shrink-0 mt-0.5 border border-amber-200">
+        <i data-lucide="cookie" class="w-5 h-5"></i>
+      </div>
+      <div class="space-y-1.5 text-xs">
+        <div class="font-bold text-stone-900 flex items-center justify-between">
+          <span>Cookie- &amp; Synchronisations-Hinweis</span>
+          <button onclick="dismissCookieBanner()" class="text-stone-400 hover:text-stone-700">
+            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+        <p class="text-stone-600 text-[11px] leading-relaxed">
+          DaltonMate speichert Cookies lokal auf deinem Rechner, um deine Schuldaten zu sichern und deine Dalton-Aufgaben jedes Mal automatisch auf den neuesten Stand zu bringen.
+        </p>
+        <div class="flex items-center gap-2 pt-1.5">
+          <button 
+            onclick="acceptCookieConsent()" 
+            class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs shadow-md shadow-indigo-600/20 transition"
+          >
+            Alle akzeptieren
+          </button>
+          <button 
+            onclick="openUserProfileModal(); dismissCookieBanner();" 
+            class="px-3 py-1.5 rounded-xl bg-white hover:bg-stone-50 text-stone-700 font-medium text-xs border border-[#ded7ca] transition shadow-2xs"
+          >
+            Anpassen
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- JavaScript logic -->
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+{
+  "name": "daltonmate",
+  "version": "2.0.0",
+  "description": "Dalton Fokus- & Aufgabenplaner für das selbstverantwortliche Lernen an deutschen Schulen (speziell BBS Andernach)",
+  "main": "index.html",
+  "scripts": {
+    "start": "npx serve . -l 3000",
+    "dev": "npx serve . -l 3000",
+    "parse": "python3 autoparser.py --all",
+    "export-week": "python3 autoparser.py --week",
+    "test": "python3 autoparser.py --text 'Mathe - D. Makosch - 45 Min. 🔵LW 09: (43. KW)🔵 S. 45 Nr. 2a-d'"
+  },
+  "keywords": [
+    "dalton-plan",
+    "schulplaner",
+    "taskcards",
+    "autoparser",
+    "fokus-timer",
+    "bbs-andernach",
+    "pwa",
+    "vanilla-js"
+  ],
+  "author": "DaltonMate Team",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/USERNAME/daltonmate.git"
+  },
+  "homepage": "https://USERNAME.github.io/daltonmate"
+}
