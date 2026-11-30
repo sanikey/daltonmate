@@ -2595,7 +2595,7 @@ function renderHeaderStats() {
     const btn = document.getElementById(`status-tab-${status}`);
     if (btn) {
       if (State.activeStatusFilter === status) {
-        btn.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-stone-900 text-white shadow-xs transition flex items-center gap-1';
+        btn.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-600 text-white shadow-sm transition flex items-center gap-1';
       } else {
         if (status === 'today') {
           btn.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold text-amber-800 hover:text-amber-950 hover:bg-stone-200/60 transition flex items-center gap-1';
@@ -2647,7 +2647,7 @@ function renderFilterTabs() {
         onclick="setSubjectFilter('${sub}')" 
         class="px-3 py-1.5 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 ${
           isActive 
-            ? 'bg-stone-900 text-white shadow-sm border border-stone-900' 
+            ? 'bg-indigo-600 text-white shadow-sm border border-indigo-600' 
             : 'bg-white hover:bg-stone-50 text-stone-700 border border-[#ded7ca] shadow-2xs hover:border-stone-400'
         }"
       >
@@ -2853,7 +2853,7 @@ function renderTaskList() {
 
             <!-- Expandable Notes & Checklist Drawer -->
             <div id="notes-drawer-${task.id}" class="${hasNote ? '' : 'hidden'} mt-2.5 p-2.5 rounded-xl bg-[#faf8f5] border border-[#ded7ca] space-y-1.5">
-              <div class="flex items-center justify-between text-[11px] text-slate-400">
+              <div class="flex items-center justify-between text-[11px] text-stone-400">
                 <span class="font-semibold flex items-center gap-1 text-stone-700">
                   <i data-lucide="edit-3" class="w-3 h-3 text-indigo-400"></i> Notizen &amp; Zwischenschritte:
                 </span>
@@ -4242,7 +4242,7 @@ function renderRoomFinderList() {
               ${t.duration} Min
             </span>
           </div>
-          <div class="text-[11px] text-slate-400">
+          <div class="text-[11px] text-stone-500">
             ${t.tasks.length} Aufgabe${t.tasks.length > 1 ? 'n' : ''} in ${State.currentWeek}: 
             <span class="text-stone-700 truncate inline-block max-w-[280px] align-bottom">
               ${escapeHtml(t.tasks[0]?.title || '')}
