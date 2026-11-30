@@ -3,8 +3,8 @@ const CACHE_NAME = 'daltonmate-cache-v2';
 const STATIC_ASSETS = [
   './',
   './index.html',
-  './styles.css',
-  './app.js',
+  './src/styles.css',
+  './src/app.js',
   './manifest.webmanifest'
 ];
 
