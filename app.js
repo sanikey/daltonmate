@@ -2889,7 +2889,7 @@ function renderTimerUI() {
   }
 
   if (timerCircle) {
-    const totalCircumference = 2 * Math.PI * 110;
+    const totalCircumference = 2 * Math.PI * 106;
     const fraction = State.timerDuration > 0 ? (State.timerRemaining / State.timerDuration) : 0;
     const offset = totalCircumference - (fraction * totalCircumference);
     timerCircle.style.strokeDasharray = `${totalCircumference}`;
@@ -2905,9 +2905,9 @@ function renderTimerUI() {
   if (btn22 && btn45) {
     if (State.selectedDurationMode === 22) {
       btn22.className = 'flex-1 py-1.5 px-3 rounded-lg text-xs font-semibold bg-indigo-600 text-white shadow-md transition';
-      btn45.className = 'flex-1 py-1.5 px-3 rounded-lg text-xs font-semibold bg-slate-800/80 text-stone-700 hover:text-white transition';
+      btn45.className = 'flex-1 py-1.5 px-3 rounded-lg text-xs font-semibold bg-stone-100 text-stone-500 hover:text-stone-700 transition';
     } else {
-      btn22.className = 'flex-1 py-1.5 px-3 rounded-lg text-xs font-semibold bg-slate-800/80 text-stone-700 hover:text-white transition';
+      btn22.className = 'flex-1 py-1.5 px-3 rounded-lg text-xs font-semibold bg-stone-100 text-stone-500 hover:text-stone-700 transition';
       btn45.className = 'flex-1 py-1.5 px-3 rounded-lg text-xs font-semibold bg-indigo-600 text-white shadow-md transition';
     }
   }
@@ -2918,7 +2918,7 @@ function renderTimerUI() {
         <i data-lucide="pause" class="w-4 h-4 fill-current"></i>
         <span>Timer pausieren</span>
       `;
-      timerStartBtn.className = 'w-full py-3 px-4 rounded-xl font-semibold text-sm bg-amber-500 hover:bg-amber-400 text-slate-950 flex items-center justify-center gap-2 shadow-lg shadow-amber-500/20 transition-all';
+      timerStartBtn.className = 'w-full py-3 px-4 rounded-xl font-semibold text-sm bg-amber-500 hover:bg-amber-400 text-stone-950 flex items-center justify-center gap-2 shadow-lg shadow-amber-500/20 transition-all';
     } else {
       timerStartBtn.innerHTML = `
         <i data-lucide="play" class="w-4 h-4 fill-current"></i>
@@ -3543,21 +3543,21 @@ function updateTaskCardsPreview() {
   }
 
   if (tasks.length === 0) {
-    previewContainer.innerHTML = '<p class="text-xs text-slate-500 italic p-3 text-center">Füge oben Text oder den Board-Link ein, um die Live-Vorschau der erkannten Aufgaben zu sehen.</p>';
+    previewContainer.innerHTML = '<p class="text-xs text-stone-400 italic p-3 text-center">Füge oben Text oder den Board-Link ein, um die Live-Vorschau der erkannten Aufgaben zu sehen.</p>';
     return;
   }
 
   previewContainer.innerHTML = tasks.map(t => {
     const sub = SUBJECTS[t.subject] || SUBJECTS.Sonstiges;
     return `
-      <div class="p-2.5 rounded-lg bg-slate-900/60 border border-slate-800 text-xs flex items-center justify-between gap-2">
+      <div class="p-2.5 rounded-lg bg-stone-50 border border-stone-200 text-xs flex items-center justify-between gap-2">
         <div class="flex items-center gap-2 truncate">
           <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold ${sub.badgeClass}">${t.subject}</span>
-          <span class="font-medium text-slate-200 truncate">${escapeHtml(t.title)}</span>
+          <span class="font-medium text-stone-800 truncate">${escapeHtml(t.title)}</span>
         </div>
-        <div class="flex items-center gap-2 flex-shrink-0 text-slate-400 font-mono-numbers">
+        <div class="flex items-center gap-2 flex-shrink-0 text-stone-500 font-mono-numbers">
           <span class="text-indigo-400 font-medium">${t.duration}m</span>
-          <span class="px-1.5 py-0.2 rounded bg-slate-800 text-[10px] text-stone-700">${t.priority}</span>
+          <span class="px-1.5 py-0.2 rounded bg-stone-100 text-[10px] text-stone-600">${t.priority}</span>
         </div>
       </div>
     `;
@@ -3615,22 +3615,22 @@ function openFeedbackSlipModal(taskId) {
   const taskRoom = task ? task.room : 'Dalton-Raum';
 
   contentEl.innerHTML = `
-    <div class="bg-amber-500/10 border border-amber-500/30 rounded-xl p-4 text-slate-200 text-xs md:text-sm space-y-3 font-mono-numbers">
+    <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 text-stone-700 text-xs md:text-sm space-y-3 font-mono-numbers">
       <div class="flex items-center justify-between border-b border-amber-500/20 pb-2">
         <span class="font-bold text-amber-400 flex items-center gap-1.5 uppercase tracking-wide">
           <i data-lucide="file-text" class="w-4 h-4"></i> Dalton-Rückmeldezettel
         </span>
-        <span class="text-slate-400">${State.currentWeek}</span>
+        <span class="text-stone-500">${State.currentWeek}</span>
       </div>
       <div class="grid grid-cols-2 gap-2 text-xs">
-        <div><strong class="text-slate-400">Schüler/in:</strong> <span class="text-white font-semibold">${escapeHtml(UserProfile.name)}</span></div>
-        <div><strong class="text-slate-400">Klasse:</strong> <span class="text-white font-semibold">${escapeHtml(UserProfile.studentClass)}</span></div>
-        <div><strong class="text-slate-400">Fach:</strong> <span class="text-white">${taskSubject}</span></div>
-        <div><strong class="text-slate-400">Fokuszeit:</strong> <span class="text-white">${taskDuration} Minuten</span></div>
-        <div class="col-span-2"><strong class="text-slate-400">Aufgabe:</strong> <span class="text-white">${escapeHtml(taskTitle)}</span></div>
-        <div class="col-span-2"><strong class="text-slate-400">Raum/Lehrer:</strong> <span class="text-white">${escapeHtml(taskRoom)}</span></div>
+        <div><strong class="text-stone-500">Schüler/in:</strong> <span class="text-stone-900 font-semibold">${escapeHtml(UserProfile.name)}</span></div>
+        <div><strong class="text-stone-500">Klasse:</strong> <span class="text-stone-900 font-semibold">${escapeHtml(UserProfile.studentClass)}</span></div>
+        <div><strong class="text-stone-500">Fach:</strong> <span class="text-stone-900">${taskSubject}</span></div>
+        <div><strong class="text-stone-500">Fokuszeit:</strong> <span class="text-stone-900">${taskDuration} Minuten</span></div>
+        <div class="col-span-2"><strong class="text-stone-500">Aufgabe:</strong> <span class="text-stone-900">${escapeHtml(taskTitle)}</span></div>
+        <div class="col-span-2"><strong class="text-stone-500">Raum/Lehrer:</strong> <span class="text-stone-900">${escapeHtml(taskRoom)}</span></div>
       </div>
-      <div class="p-2.5 rounded-lg bg-slate-900/80 border border-amber-500/30 text-amber-200/90 text-[11px] leading-relaxed">
+      <div class="p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-[11px] leading-relaxed">
         <strong>Pädagogische Dalton-Regel:</strong> "Ich habe die vorgesehene Fokuszeit von ${taskDuration} Minuten konzentriert an dieser Aufgabe gearbeitet, konnte sie jedoch nicht abschließen. Ich bitte hiermit um Rücksprache / Anpassung des Aufgabenumfangs."
       </div>
     </div>
@@ -3774,7 +3774,7 @@ function renderCookieTable() {
   if (rows.length === 0) {
     tbody.innerHTML = `
       <tr>
-        <td colspan="3" class="px-3 py-3 text-center text-slate-500 italic">
+        <td colspan="3" class="px-3 py-3 text-center text-stone-400 italic">
           Keine Cookies gespeichert
         </td>
       </tr>
@@ -3785,10 +3785,10 @@ function renderCookieTable() {
   tbody.innerHTML = rows.map(([key, val]) => {
     const desc = descriptions[key] || 'DaltonMate System-Einstellung';
     return `
-      <tr class="hover:bg-slate-800/40 transition">
-        <td class="px-3 py-2 font-bold text-indigo-300 whitespace-nowrap">${escapeHtml(key)}</td>
-        <td class="px-3 py-2 text-slate-200 truncate max-w-[160px]" title="${escapeHtml(val)}">${escapeHtml(val)}</td>
-        <td class="px-3 py-2 text-slate-400 text-[10px]">${escapeHtml(desc)}</td>
+      <tr class="hover:bg-stone-50 transition">
+        <td class="px-3 py-2 font-bold text-indigo-600 whitespace-nowrap">${escapeHtml(key)}</td>
+        <td class="px-3 py-2 text-stone-700 truncate max-w-[160px]" title="${escapeHtml(val)}">${escapeHtml(val)}</td>
+        <td class="px-3 py-2 text-stone-500 text-[10px]">${escapeHtml(desc)}</td>
       </tr>
     `;
   }).join('');
@@ -3840,9 +3840,9 @@ function showToast(message, type = 'success', duration = 3500) {
 
   const toast = document.createElement('div');
   const bgColors = {
-    success: 'bg-emerald-950/90 border-emerald-500/40 text-emerald-200',
-    info: 'bg-indigo-950/90 border-indigo-500/40 text-indigo-200',
-    warning: 'bg-amber-950/90 border-amber-500/40 text-amber-200'
+    success: 'bg-emerald-50 border-emerald-300 text-emerald-800',
+    info: 'bg-indigo-50 border-indigo-300 text-indigo-800',
+    warning: 'bg-amber-50 border-amber-300 text-amber-800'
   };
   const colorClass = bgColors[type] || bgColors.success;
 
@@ -3950,8 +3950,8 @@ function toggleAmbientSound(type) {
   if (badge) {
     badge.textContent = labels[type] || 'Aus';
     badge.className = type !== 'off' 
-      ? 'text-[10px] px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 font-semibold border border-indigo-500/40 animate-pulse'
-      : 'text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 font-mono';
+      ? 'text-[10px] px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-600 font-semibold border border-indigo-300 animate-pulse'
+      : 'text-[10px] px-2 py-0.5 rounded-full bg-stone-100 text-stone-500 font-mono';
   }
 
   // Update button active styles
@@ -3960,10 +3960,10 @@ function toggleAmbientSound(type) {
     if (btn) {
       if (t === type) {
         btn.classList.add('bg-indigo-600', 'text-white', 'shadow');
-        btn.classList.remove('bg-slate-800/80', 'text-stone-700', 'text-slate-400');
+        btn.classList.remove('bg-stone-100', 'text-stone-500', 'border-stone-200');
       } else {
         btn.classList.remove('bg-indigo-600', 'text-white', 'shadow');
-        btn.classList.add('bg-slate-800/80');
+        btn.classList.add('bg-stone-100', 'text-stone-500');
       }
     }
   });
@@ -4020,26 +4020,26 @@ function renderDaltonPass() {
     const stamp = weekStamps[i];
     if (stamp) {
       slotsHtml += `
-        <div class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-700/80 relative overflow-hidden flex flex-col justify-between">
+        <div class="p-3.5 rounded-xl bg-stone-50 border border-stone-200 relative overflow-hidden flex flex-col justify-between">
           <div class="flex items-start justify-between gap-2 mb-2">
             <div>
-              <span class="text-[10px] uppercase font-bold text-slate-400 block">Einheit ${i + 1} (${stamp.duration} Min.)</span>
-              <h5 class="text-xs font-bold text-white truncate max-w-[190px]">${escapeHtml(stamp.taskTitle)}</h5>
+              <span class="text-[10px] uppercase font-bold text-stone-500 block">Einheit ${i + 1} (${stamp.duration} Min.)</span>
+              <h5 class="text-xs font-bold text-stone-900 truncate max-w-[190px]">${escapeHtml(stamp.taskTitle)}</h5>
             </div>
             <button 
               type="button" 
               onclick="deleteStamp('${stamp.id}')" 
               title="Stempel entfernen" 
-              class="text-slate-500 hover:text-rose-400 p-1 no-print"
+              class="text-stone-400 hover:text-rose-500 p-1 no-print"
             >
               <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
             </button>
           </div>
 
           <div class="text-[11px] text-stone-700 space-y-0.5 mb-2">
-            <div><strong class="text-slate-400">Fach:</strong> <span class="text-indigo-300 font-semibold">${escapeHtml(stamp.subject)}</span></div>
-            <div><strong class="text-slate-400">Lehrkraft/Raum:</strong> ${escapeHtml(stamp.room || 'Dalton-Raum')}</div>
-            <div><strong class="text-slate-400">Datum:</strong> ${stamp.date}</div>
+            <div><strong class="text-stone-500">Fach:</strong> <span class="text-indigo-600 font-semibold">${escapeHtml(stamp.subject)}</span></div>
+            <div><strong class="text-stone-500">Lehrkraft/Raum:</strong> ${escapeHtml(stamp.room || 'Dalton-Raum')}</div>
+            <div><strong class="text-stone-500">Datum:</strong> ${stamp.date}</div>
           </div>
 
           <!-- Authentic Dalton Rubber Stamp Seal -->
@@ -4052,18 +4052,18 @@ function renderDaltonPass() {
       `;
     } else {
       slotsHtml += `
-        <div class="p-4 rounded-xl border-2 border-dashed border-slate-800 flex flex-col items-center justify-center text-center space-y-2 hover:border-slate-700 transition">
-          <div class="w-9 h-9 rounded-full bg-slate-900 flex items-center justify-center text-slate-500 font-bold text-xs">
+        <div class="p-4 rounded-xl border-2 border-dashed border-stone-300 flex flex-col items-center justify-center text-center space-y-2 hover:border-stone-400 transition">
+          <div class="w-9 h-9 rounded-full bg-stone-100 flex items-center justify-center text-stone-500 font-bold text-xs">
             ${i + 1}
           </div>
           <div>
-            <div class="text-xs font-semibold text-slate-400">Einheit ${i + 1} offen</div>
-            <div class="text-[10px] text-slate-500">22 Min oder 45 Min Fokus</div>
+            <div class="text-xs font-semibold text-stone-500">Einheit ${i + 1} offen</div>
+            <div class="text-[10px] text-stone-400">22 Min oder 45 Min Fokus</div>
           </div>
           <button 
             type="button" 
             onclick="stampCurrentActiveUnit()" 
-            class="px-3 py-1 rounded-lg text-[11px] font-medium bg-slate-800 hover:bg-slate-700 text-indigo-300 transition no-print"
+            class="px-3 py-1 rounded-lg text-[11px] font-medium bg-indigo-50 hover:bg-indigo-100 text-indigo-600 border border-indigo-200 transition no-print"
           >
             + Stempel erfassen
           </button>
@@ -4218,7 +4218,7 @@ function renderRoomFinderList() {
 
   if (teachers.length === 0) {
     container.innerHTML = `
-      <div class="p-6 text-center text-slate-400 text-xs italic">
+      <div class="p-6 text-center text-stone-400 text-xs italic">
         Keine Lehrkräfte oder Räume für die Suchanfrage "${escapeHtml(q)}" gefunden.
       </div>
     `;
@@ -4228,17 +4228,17 @@ function renderRoomFinderList() {
   container.innerHTML = teachers.map(t => {
     const subMeta = SUBJECTS[t.subject] || SUBJECTS.Sonstiges;
     return `
-      <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 hover:border-slate-700 transition flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="p-3.5 rounded-xl bg-stone-50 border border-stone-200 hover:border-stone-300 transition flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div class="space-y-1">
           <div class="flex items-center gap-2 flex-wrap">
             <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold border ${subMeta.badgeClass}">
               ${t.subject}
             </span>
-            <span class="text-xs font-bold text-white flex items-center gap-1">
+            <span class="text-xs font-bold text-stone-900 flex items-center gap-1">
               <i data-lucide="map-pin" class="w-3.5 h-3.5 text-emerald-400"></i>
               ${escapeHtml(t.room)}
             </span>
-            <span class="px-2 py-0.5 rounded-md bg-slate-800 text-[10px] text-stone-700 font-mono">
+            <span class="px-2 py-0.5 rounded-md bg-stone-100 text-[10px] text-stone-600 font-mono">
               ${t.duration} Min
             </span>
           </div>
@@ -4253,7 +4253,7 @@ function renderRoomFinderList() {
         <button 
           type="button" 
           onclick="filterTasksByTeacher('${escapeHtml(t.room)}')" 
-          class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600/20 hover:bg-emerald-600/35 text-emerald-300 border border-emerald-500/30 transition flex items-center gap-1.5 flex-shrink-0"
+          class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-300 transition flex items-center gap-1.5 flex-shrink-0"
         >
           <i data-lucide="filter" class="w-3 h-3"></i>
           Aufgaben anzeigen
@@ -4321,15 +4321,15 @@ function renderAnalytics() {
       return `
         <div>
           <div class="flex items-center justify-between text-xs mb-1">
-            <span class="font-semibold text-slate-200 flex items-center gap-1.5">
+            <span class="font-semibold text-stone-800 flex items-center gap-1.5">
               <span class="w-2 h-2 rounded-full ${subMeta.dotClass}"></span>
               ${sub}
             </span>
-            <span class="text-[11px] text-slate-400 font-mono-numbers">
+            <span class="text-[11px] text-stone-500 font-mono-numbers">
               ${subDone}/${count} erledigt (${pct}%)
             </span>
           </div>
-          <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+          <div class="w-full h-2 rounded-full bg-stone-200 overflow-hidden">
             <div class="h-full rounded-full transition-all duration-500 bg-gradient-to-r ${sub === 'Mathe' ? 'from-blue-600 to-cyan-400' : sub === 'Deutsch' ? 'from-rose-600 to-pink-400' : sub === 'Englisch' ? 'from-purple-600 to-indigo-400' : sub === 'BWL' ? 'from-amber-500 to-yellow-400' : 'from-emerald-500 to-teal-400'}" style="width: ${count > 0 ? Math.max(8, pct) : 0}%;"></div>
           </div>
         </div>
@@ -4360,16 +4360,16 @@ function renderAnalytics() {
       return `
         <div class="p-3 rounded-xl border transition ${
           isUnlocked 
-            ? 'bg-amber-500/10 border-amber-500/40 text-slate-200' 
-            : 'bg-slate-900/40 border-slate-800/80 text-slate-500 opacity-60'
+            ? 'bg-amber-50 border-amber-300 text-stone-700' 
+            : 'bg-stone-50 border-stone-200 text-stone-400 opacity-60'
         } flex items-center gap-3">
           <div class="text-2xl">${b.icon}</div>
           <div class="text-xs">
-            <div class="font-bold text-white flex items-center gap-1.5">
+            <div class="font-bold text-stone-900 flex items-center gap-1.5">
               <span>${b.title}</span>
-              ${isUnlocked ? '<span class="text-[9px] px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-300 font-bold">Frei</span>' : ''}
+              ${isUnlocked ? '<span class="text-[9px] px-1.5 py-0.2 rounded bg-emerald-100 text-emerald-700 font-bold">Frei</span>' : ''}
             </div>
-            <div class="text-[10px] text-slate-400 mt-0.5 leading-snug">${b.desc}</div>
+            <div class="text-[10px] text-stone-500 mt-0.5 leading-snug">${b.desc}</div>
           </div>
         </div>
       `;
