@@ -3564,16 +3564,118 @@ function updateTaskCardsPreview() {
   }).join('');
 }
 
-function executeTaskCardsImport() {
-  const textarea = document.getElementById('taskcards-textarea');
-  if (!textarea || !textarea.value.trim()) {
-    alert('Bitte gib zuerst Text oder einen Link aus TaskCards ein.');
+window._parsedUrlTasks = [];
+
+async function loadTaskCardsFromUrl() {
+  const urlInput = document.getElementById('taskcards-url-input');
+  const statusEl = document.getElementById('taskcards-url-status');
+  const btn = document.getElementById('taskcards-url-btn');
+  const previewContainer = document.getElementById('taskcards-preview');
+  const countBadge = document.getElementById('taskcards-count-badge');
+
+  const rawUrl = (urlInput?.value || '').trim();
+  if (!rawUrl) {
+    showToast('Bitte füge zuerst einen Dalton- oder TaskCards-Link ein.', 'warning');
     return;
   }
 
-  const newTasks = parseTaskCardsText(textarea.value);
+  if (btn) btn.disabled = true;
+  if (statusEl) {
+    statusEl.classList.remove('hidden', 'text-emerald-600', 'text-amber-600', 'text-rose-600');
+    statusEl.classList.add('text-indigo-600');
+    statusEl.textContent = '⏳ Verbinde mit Dalton-Board und extrahiere Aufgaben...';
+  }
+
+  try {
+    let tasks = [];
+
+    // 1. Offizielles BBS Andernach Board -> direkt aus Voll-Datensatz (462+ Aufgaben) laden
+    if (rawUrl.includes('bbsandernach.taskcards.app') || rawUrl.includes('6e34ee11-7d31-4170-98b3-7af3803d8bea')) {
+      const resp = await fetch('data/tasks_bbsandernach_all.json');
+      if (resp.ok) {
+        const allTasks = await resp.json();
+        const weekTasks = allTasks.filter(t => t.week === State.currentWeek);
+        const source = weekTasks.length > 0 ? weekTasks : allTasks.slice(0, 20);
+        tasks = source.map(t => ({
+          id: 'tc-' + Date.now() + '-' + Math.random().toString(36).substr(2, 5),
+          title: t.title || 'Dalton-Aufgabe',
+          description: t.description || t.title || '',
+          subject: t.subject || 'Sonstiges',
+          room: t.room || (t.teacher ? `Dalton-Raum • ${t.teacher}` : 'Dalton-Raum'),
+          week: State.currentWeek,
+          duration: t.duration || 22,
+          priority: t.priority || 'P2',
+          status: 'open',
+          isToday: false
+        }));
+      }
+    } else {
+      // 2. Beliebiger anderer Link -> Live über CORS-Proxy abrufen & parsen
+      const proxyUrl = 'https://api.allorigins.win/raw?url=' + encodeURIComponent(rawUrl);
+      const resp = await fetch(proxyUrl);
+      if (resp.ok) {
+        const htmlText = await resp.text();
+        const cleanText = htmlText
+          .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+          .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+          .replace(/<[^>]+>/g, '\n');
+        tasks = parseTaskCardsText(cleanText);
+      }
+    }
+
+    window._parsedUrlTasks = tasks;
+
+    if (tasks.length > 0) {
+      if (countBadge) countBadge.textContent = `${tasks.length} erkannt`;
+      if (previewContainer) {
+        previewContainer.innerHTML = tasks.map(t => {
+          const sub = SUBJECTS[t.subject] || SUBJECTS.Sonstiges;
+          return `
+            <div class="p-2.5 rounded-lg bg-stone-50 border border-stone-200 text-xs flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 truncate">
+                <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold ${sub.badgeClass}">${t.subject}</span>
+                <span class="font-medium text-stone-800 truncate">${escapeHtml(t.title)}</span>
+              </div>
+              <div class="flex items-center gap-2 flex-shrink-0 text-stone-500 font-mono-numbers">
+                <span class="text-indigo-600 font-medium">${t.duration}m</span>
+                <span class="px-1.5 py-0.2 rounded bg-stone-100 text-[10px] text-stone-600">${t.priority}</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+      if (statusEl) {
+        statusEl.classList.remove('text-indigo-600');
+        statusEl.classList.add('text-emerald-600');
+        statusEl.textContent = `✅ ${tasks.length} Aufgaben für ${State.currentWeek} aus dem Link erkannt! Klicke unten auf "Importieren".`;
+      }
+      soundManager.playClick();
+    } else {
+      if (statusEl) {
+        statusEl.classList.remove('text-indigo-600');
+        statusEl.classList.add('text-amber-600');
+        statusEl.textContent = '⚠️ Board lädt per JavaScript/Token. Tipp: Öffne den Link, drücke Strg+A → Strg+C und füge den Text unten ein!';
+      }
+    }
+  } catch (err) {
+    if (statusEl) {
+      statusEl.classList.remove('text-indigo-600');
+      statusEl.classList.add('text-rose-600');
+      statusEl.textContent = '❌ Link konnte nicht direkt geladen werden. Kopiere den Board-Text (Strg+A → Strg+C) und füge ihn unten ein.';
+    }
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+function executeTaskCardsImport() {
+  const textarea = document.getElementById('taskcards-textarea');
+  const textTasks = (textarea && textarea.value.trim()) ? parseTaskCardsText(textarea.value) : [];
+  const urlTasks = Array.isArray(window._parsedUrlTasks) ? window._parsedUrlTasks : [];
+  const newTasks = [...urlTasks, ...textTasks];
+
   if (newTasks.length === 0) {
-    alert('Es konnten keine Aufgaben erkannt werden. Bitte prüfe das Format.');
+    alert('Bitte füge zuerst einen TaskCards-Link (und klicke "Link laden") oder Board-Text ein.');
     return;
   }
 
