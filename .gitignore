@@ -37,3 +37,4 @@ build/
 *.tmp
 *.log
 auto_push.py
+inspect/
